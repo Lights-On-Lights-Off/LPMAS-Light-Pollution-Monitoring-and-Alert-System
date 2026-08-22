@@ -3,6 +3,10 @@ export default {
   content: ["./app/**/*.{js,ts,jsx,tsx}", "./components/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      fontFamily: {
+        display: ["'Cabinet Grotesk'", "sans-serif"],
+        body: ["Geist", "sans-serif"]
+      },
       colors: {
         ink: "#0a1330",              // deep navy — matches your logo's background
         leaf: {
