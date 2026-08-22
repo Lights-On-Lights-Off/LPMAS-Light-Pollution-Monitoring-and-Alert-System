@@ -47,8 +47,8 @@ export function Landing() {
     <header className="relative z-20 border-b border-white/10 bg-leaf-900 text-white">
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
         <Link href="/" className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-leaf-500"><Leaf /></span>
-          <div><p className="font-bold tracking-wide">LPMAS</p><p className="text-xs text-emerald-200">Flowerland Monitor</p></div>
+          <img src="/Hayag-logo.png" alt="Hayag logo" className="h-11 w-11 rounded-2xl object-contain" />
+          <div><p className="font-bold tracking-wide">LPMAS</p><p className="text-xs text-amber-200">Flowerland Monitor</p></div>
         </Link>
         <div className="hidden items-center gap-8 text-sm text-emerald-100 md:flex">
           <a href="#features" className="hover:text-white">Features</a>
@@ -159,7 +159,7 @@ export function Landing() {
 
     <footer className="border-t border-slate-200 bg-white">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-slate-500 lg:px-8">
-        <div className="flex items-center gap-2 font-semibold text-leaf-900"><Leaf size={18} /> LPMAS</div>
+        <div><img src="/Hayag-logo.png" alt="Hayag logo" className="h-11 w-11 rounded-2xl object-contain" /> LPMAS</div>
         <p>Light Pollution and Intrusion Monitoring and Alert System</p>
       </div>
     </footer>

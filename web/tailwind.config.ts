@@ -4,13 +4,23 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: "#10221b",
-        leaf: { 50: "#effaf4", 100: "#d8f3e3", 500: "#26a269", 600: "#168454", 700: "#126b46", 900: "#123d2c" },
-        amber: "#f5a524"
+        ink: "#0a1330",              // deep navy — matches your logo's background
+        leaf: {
+            50:  "#fff6e0",            // faint gold tint — used for icon chip backgrounds
+            100: "#ffe9b8",            // light gold — badges, hover states
+            500: "#f7b733",            // bright gold — matches the firefly's glow
+            600: "#e2891a",            // deeper amber — primary buttons
+            700: "#b8650f",            // darkest amber — hover/pressed states
+            900: "#0d1b4c"             // deep navy — sidebar background
+          },
+        amber: "#f7b733"
       },
-      boxShadow: { soft: "0 18px 45px rgba(18, 61, 44, .08)" }
+    boxShadow: {
+      soft: "0 18px 45px rgba(10, 19, 48, .25)",
+      glow: "0 0 24px rgba(247, 183, 51, .45)"   // new — for the firefly-glow effect
     }
-  },
+  }
+},
   plugins: []
 } satisfies Config;
 

@@ -61,13 +61,10 @@ export function Login() {
       <ArrowLeft size={17}/> Back to home
     </Link>
     <form onSubmit={submit} className="relative w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl">
-      <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-leaf-500 text-white"><Leaf/></span>
+      <img src="/Hayag-logo.png" alt="Hayag logo" className="h-11 w-11 rounded-2xl object-contain" />
       <h1 className="mt-5 text-center text-2xl font-bold">Welcome to LPMAS</h1>
       <p className="mt-2 text-center text-sm text-slate-500">Sign in to access the Flowerland monitoring dashboard.</p>
       {!isConfigured && <div className="mt-6 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
-        <p className="font-semibold">Local demo account</p>
-        <p className="mt-1">Email: admin@flowerland.local</p>
-        <p>Password: admin123</p>
       </div>}
       <label className="mt-7 block text-sm font-semibold">Email</label>
       <div className="mt-2 flex items-center gap-2 rounded-xl border border-slate-200 px-3">
