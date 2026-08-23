@@ -4,8 +4,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ["'Cabinet Grotesk'", "sans-serif"],
-        body: ["Geist", "sans-serif"]
+        sans: ["Helvetica Neue", "Helvetica", "Arial", "sans-serif"],
+        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"]
       },
       colors: {
         ink: "#0a1330",              // deep navy — matches your logo's background

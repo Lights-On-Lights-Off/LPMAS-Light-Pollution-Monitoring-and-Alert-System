@@ -1,71 +1,95 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import { useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import {
-  Activity, ArrowRight, BellRing, CheckCircle2, CloudSun,
-  Database, Menu, Radio, ShieldCheck, Sprout, X
+  ArrowRight, BellRing, CloudSun, Database, Menu, ShieldCheck, Sprout, X
 } from "lucide-react";
 
-gsap.registerPlugin(ScrollTrigger);
-
 const features = [
-  { icon: <CloudSun />, title: "Continuous light monitoring", text: "Track BH1750FVI lux readings every 5 seconds throughout each crop cycle.", big: true },
-  { icon: <Sprout />, title: "Phase-aware detection", text: "Illumination-phase range and dark-phase ceiling, evaluated automatically." },
-  { icon: <BellRing />, title: "Instant alerts", text: "Staff notified the moment a reading breaches its phase." },
-  { icon: <ShieldCheck />, title: "Role-based access", text: "Admins, managers, technicians — each with the access they need." },
-  { icon: <Database />, title: "Full event history", text: "Every reading and incident kept for review and reporting." }
+  { icon: <CloudSun strokeWidth={1.75} />, title: "Continuous light monitoring", text: "BH1750FVI lux readings every five seconds through the full crop cycle.", wide: true },
+  { icon: <Sprout strokeWidth={1.75} />, title: "Phase-aware detection", text: "One range check for illumination, one ceiling check for the dark period." },
+  { icon: <BellRing strokeWidth={1.75} />, title: "Instant alerts", text: "Staff notified the moment a reading breaches its phase." },
+  { icon: <ShieldCheck strokeWidth={1.75} />, title: "Role-based access", text: "Admins, managers, technicians, each scoped to what they need." },
+  { icon: <Database strokeWidth={1.75} />, title: "Full event history", text: "Every reading and incident kept for review." }
 ];
 
-const steps = [
-  { number: "01", title: "Measure", text: "The ESP32 and BH1750FVI send timestamped lux readings every 5 seconds." },
-  { number: "02", title: "Evaluate", text: "LPMAS checks the active phase — illumination range or dark ceiling." },
-  { number: "03", title: "Respond", text: "An incident opens, staff receive an alert, action gets recorded." }
+const pipeline = [
+  { title: "Measure", text: "The ESP32 and BH1750FVI send a timestamped lux reading every five seconds." },
+  { title: "Evaluate", text: "LPMAS checks the active phase, an illumination range or a dark ceiling, against it." },
+  { title: "Respond", text: "An incident opens, the technician is alerted, the resolution gets recorded." }
 ];
+
+const stats = [
+  { value: "70-100", label: "Target lux range" },
+  { value: "6:30-11", label: "Nightly window, PM" },
+  { value: "3", label: "Sensors online" },
+  { value: "5s", label: "Reporting interval" }
+];
+
+function LuxGauge() {
+  // Illustrative reading, not a live feed. Maps 0-150 lux onto the track,
+  // shades the 70-100 target band, marks a sample value at 88.4.
+  const min = 0, max = 150, bandLow = 70, bandHigh = 100, reading = 88.4;
+  const pct = (v: number) => ((v - min) / (max - min)) * 100;
+
+  return <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-8">
+    <div className="flex items-baseline justify-between">
+      <div>
+        <p className="text-xs uppercase tracking-wide text-white/40">Sample reading</p>
+        <p className="mt-1 font-mono text-4xl font-bold text-white">{reading}<span className="ml-1 text-lg text-white/40">lux</span></p>
+      </div>
+      <span className="rounded-full bg-leaf-500/15 px-3 py-1 text-xs font-semibold text-leaf-500">In range</span>
+    </div>
+
+    <div className="relative mt-8 h-2 rounded-full bg-white/10">
+      <div
+        className="absolute top-0 h-2 rounded-full bg-leaf-500/25"
+        style={{ left: `${pct(bandLow)}%`, width: `${pct(bandHigh) - pct(bandLow)}%` }}
+      />
+      <div
+        className="absolute -top-1.5 h-5 w-1 rounded-full bg-leaf-500"
+        style={{ left: `${pct(reading)}%` }}
+      />
+    </div>
+    <div className="mt-3 flex justify-between font-mono text-xs text-white/35">
+      <span>0</span>
+      <span className="text-leaf-500/70">70</span>
+      <span className="text-leaf-500/70">100</span>
+      <span>150</span>
+    </div>
+
+    <dl className="mt-8 grid grid-cols-2 gap-4 border-t border-white/10 pt-6 text-sm">
+      <div><dt className="text-white/40">Phase</dt><dd className="mt-1 font-mono">Illumination</dd></div>
+      <div><dt className="text-white/40">Window</dt><dd className="mt-1 font-mono">6:30-11 PM</dd></div>
+    </dl>
+  </div>;
+}
 
 export function Landing() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [openStep, setOpenStep] = useState(0);
-  const heroImgRef = useRef<HTMLDivElement>(null);
-  const pinRef = useRef<HTMLDivElement>(null);
-  const galleryRef = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const fade = reduce ? {} : {
+    initial: { opacity: 0, y: 14 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, margin: "-80px" },
+    transition: { duration: 0.6, ease: "easeOut" }
+  };
 
-  useGSAP(() => {
-    // Image scale & fade on scroll — hero visual
-    gsap.fromTo(heroImgRef.current,
-      { scale: 0.85, opacity: 0.5 },
-      { scale: 1, opacity: 1, duration: 1.1, ease: "power3.out" }
-    );
+  return <main className="w-full max-w-full overflow-x-hidden bg-ink font-sans text-white antialiased">
 
-    // Scroll pinning split — how-it-works title pins while gallery scrolls
-    if (pinRef.current && galleryRef.current) {
-      ScrollTrigger.create({
-        trigger: galleryRef.current,
-        start: "top top+=120",
-        end: "bottom bottom",
-        pin: pinRef.current,
-        pinSpacing: false
-      });
-    }
-  }, []);
-
-  return <main className="w-full max-w-full overflow-x-hidden bg-ink font-body text-white antialiased">
-
-    {/* Floating glass-pill nav */}
-    <header className="sticky top-4 z-30 mx-auto max-w-6xl px-5">
-      <nav className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-5 py-3 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-white/10 bg-ink/80 backdrop-blur-xl">
+      <nav className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5">
         <Link href="/" className="flex items-center gap-3">
           <img src="/Hayag-logo.png" alt="Hayag logo" className="h-9 w-9 rounded-xl object-contain" />
-          <span className="font-display text-sm font-bold tracking-wide">LPMAS</span>
+          <span className="text-sm font-bold tracking-tight">LPMAS</span>
         </Link>
-        <div className="hidden items-center gap-7 text-sm text-white/70 md:flex">
-          <a href="#features" className="hover:text-white">Features</a>
-          <a href="#how-it-works" className="hover:text-white">How it works</a>
-          <a href="#about" className="hover:text-white">About</a>
-          <Link href="/login" className="rounded-full bg-leaf-500 px-5 py-2 font-semibold text-ink hover:bg-leaf-100">
+        <div className="hidden items-center gap-8 text-sm text-white/60 md:flex">
+          <a href="#features" className="transition hover:text-white">Features</a>
+          <a href="#how-it-works" className="transition hover:text-white">How it works</a>
+          <a href="#about" className="transition hover:text-white">About</a>
+          <Link href="/login" className="rounded-full bg-leaf-500 px-5 py-2 text-sm font-semibold text-ink transition hover:bg-leaf-100">
             Sign in
           </Link>
         </div>
@@ -73,130 +97,104 @@ export function Landing() {
           {menuOpen ? <X /> : <Menu />}
         </button>
       </nav>
-      {menuOpen && <div className="mt-2 space-y-1 rounded-2xl border border-white/10 bg-leaf-900/95 p-4 backdrop-blur md:hidden">
+      {menuOpen && <div className="space-y-1 border-t border-white/10 px-5 py-4 md:hidden">
         <a href="#features" onClick={() => setMenuOpen(false)} className="block py-2">Features</a>
         <a href="#how-it-works" onClick={() => setMenuOpen(false)} className="block py-2">How it works</a>
         <a href="#about" onClick={() => setMenuOpen(false)} className="block py-2">About</a>
-        <Link href="/login" className="mt-2 block rounded-xl bg-leaf-500 px-5 py-3 text-center font-semibold text-ink">Sign in</Link>
+        <Link href="/login" className="mt-2 block rounded-full bg-leaf-500 px-5 py-3 text-center font-semibold text-ink">Sign in</Link>
       </div>}
     </header>
 
-    {/* Hero — artistic asymmetry */}
-    <section className="relative px-5 pb-32 pt-20 md:pb-48 md:pt-28">
-      <div className="pointer-events-none absolute inset-0 [background:radial-gradient(circle_at_18%_20%,rgba(247,183,51,0.14),transparent_38%),radial-gradient(circle_at_82%_65%,rgba(226,137,26,0.10),transparent_42%)]" />
-      <div className="relative mx-auto grid max-w-6xl items-end gap-10 lg:grid-cols-[1.15fr_.85fr]">
-        <div>
-          <h1 className="max-w-4xl font-display text-[clamp(2.75rem,5vw,4.5rem)] font-bold leading-[1.05] tracking-tight">
-            Every dark hour,
-            <span className="mx-3 inline-block h-[0.85em] w-[1.6em] translate-y-1 rounded-full bg-cover bg-center align-middle" style={{ backgroundImage: "url(https://picsum.photos/seed/hayag-glow/300/200)", filter: "grayscale(1) contrast(1.2) opacity(0.85) sepia(1) saturate(3) hue-rotate(-10deg)" }} />
-            watched over.
+    <section className="relative px-5 pb-24 pt-16 md:pb-32 md:pt-24">
+      <div className="pointer-events-none absolute inset-0 [background:radial-gradient(circle_at_15%_25%,rgba(247,183,51,0.08),transparent_40%)]" />
+      <div className="relative mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1.05fr_.95fr]">
+        <motion.div initial={reduce ? undefined : { opacity: 0, y: 16 }} animate={reduce ? undefined : { opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: "easeOut" }}>
+          <h1 className="max-w-xl text-[clamp(2.5rem,5vw,4.25rem)] font-black leading-[1.05] tracking-tight">
+            Keep every phase inside its light.
           </h1>
-          <p className="mt-7 max-w-xl text-lg leading-8 text-white/60">
-            LPMAS keeps every greenhouse phase — illumination and dark — inside its required light range, and tells your team the moment it drifts.
+          <p className="mt-6 max-w-lg text-lg leading-8 text-white/55">
+            LPMAS watches the illumination range and the dark ceiling for every greenhouse phase, and tells your team the moment either one drifts.
           </p>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Link href="/login" className="inline-flex items-center gap-2 rounded-full bg-leaf-500 px-7 py-3.5 font-semibold text-ink transition hover:bg-leaf-100">
-              Sign in to dashboard <ArrowRight size={18} />
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link href="/login" className="inline-flex items-center gap-2 rounded-full bg-leaf-500 px-7 py-3.5 font-semibold text-ink transition hover:bg-leaf-100 active:scale-[0.98]">
+              Sign in <ArrowRight size={18} />
             </Link>
-            <a href="#how-it-works" className="rounded-full border border-white/20 px-7 py-3.5 font-semibold transition hover:bg-white/10">
-              See how it works
+            <a href="#how-it-works" className="rounded-full border border-white/15 px-7 py-3.5 font-semibold transition hover:bg-white/5 active:scale-[0.98]">
+              How it works
             </a>
           </div>
-        </div>
+        </motion.div>
 
-        <div ref={heroImgRef} className="relative">
-          <div className="absolute -inset-10 rounded-full bg-leaf-500/20 blur-3xl" />
-          <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-4 shadow-glow backdrop-blur">
-            <div className="rounded-2xl bg-leaf-900 p-5">
-              <div className="flex items-center justify-between">
-                <div><p className="text-xs font-semibold uppercase tracking-wider text-white/40">Greenhouse 3</p><p className="mt-1 font-bold">Illumination phase</p></div>
-                <span className="rounded-full bg-leaf-500/15 px-3 py-1 text-xs font-bold text-leaf-500">Online</span>
-              </div>
-              <div className="mt-7 grid grid-cols-2 gap-3">
-                <PreviewMetric label="Current light" value="88.4 lux" safe />
-                <PreviewMetric label="Target range" value="70–100 lux" />
-                <PreviewMetric label="Window" value="6:30–11 PM" />
-                <PreviewMetric label="Sensors" value="3 online" safe />
-              </div>
-              <div className="mt-4 rounded-2xl bg-black/20 p-4">
-                <div className="flex items-end gap-1.5">
-                  {[22,30,24,38,31,28,35,30,26,42,29,32,25,34,27,31].map((h,i) =>
-                    <span key={i} className="flex-1 rounded-t bg-leaf-500/70" style={{ height: h }} />
-                  )}
-                </div>
-              </div>
+        <motion.div initial={reduce ? undefined : { opacity: 0, scale: 0.95 }} animate={reduce ? undefined : { opacity: 1, scale: 1 }} transition={{ duration: 0.7, ease: "easeOut", delay: 0.15 }}>
+          <LuxGauge />
+        </motion.div>
+      </div>
+    </section>
+
+    <section id="features" className="mx-auto max-w-6xl px-5 py-24 md:py-32">
+      <h2 className="max-w-xl text-3xl font-bold tracking-tight md:text-4xl">Everything in one system</h2>
+      <p className="mt-4 max-w-lg leading-7 text-white/50">Crop phases, live sensor data, alerts and incident history in one place.</p>
+      <div className="mt-12 grid gap-4 md:grid-cols-2">
+        {features.map(f => <motion.article
+          key={f.title}
+          {...fade}
+          whileHover={reduce ? undefined : { y: -3 }}
+          className={`rounded-2xl border border-white/10 bg-white/[0.03] p-6 ${f.wide ? "md:col-span-2" : ""}`}
+        >
+          <div className={f.wide ? "flex items-start gap-6" : ""}>
+            <span className="inline-flex rounded-xl bg-leaf-500/10 p-3 text-leaf-500">{f.icon}</span>
+            <div className={f.wide ? "flex-1" : ""}>
+              <h3 className="mt-6 text-lg font-bold sm:mt-0 sm:mt-6">{f.title}</h3>
+              <p className="mt-2 leading-7 text-white/45">{f.text}</p>
             </div>
           </div>
+        </motion.article>)}
+      </div>
+    </section>
+
+    <section id="how-it-works" className="border-t border-white/10 px-5 py-24 md:py-32">
+      <div className="mx-auto max-w-6xl">
+        <h2 className="max-w-xl text-3xl font-bold tracking-tight md:text-4xl">From reading to response</h2>
+        <div className="mt-12 grid gap-8 md:grid-cols-3">
+          {pipeline.map((step, i) => <motion.div key={step.title} {...fade} transition={{ ...fade.transition, delay: i * 0.1 }}>
+            <span className="font-mono text-sm text-leaf-500">{String(i + 1).padStart(2, "0")}</span>
+            <h3 className="mt-3 text-xl font-bold">{step.title}</h3>
+            <p className="mt-2 leading-7 text-white/50">{step.text}</p>
+          </motion.div>)}
         </div>
       </div>
     </section>
 
-    {/* Interest — gapless bento */}
-    <section id="features" className="mx-auto max-w-6xl px-5 py-32 md:py-48">
-      <div className="max-w-2xl">
-        <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">Everything in one system</h2>
-        <p className="mt-4 leading-7 text-white/55">Crop-cycle phases, live sensor data, alerts, and incident history — one focused operations platform.</p>
-      </div>
-      <div className="mt-14 grid grid-flow-dense grid-cols-6 gap-4">
-        {features.map((f, i) => <article key={f.title}
-          className={`group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-leaf-500/40 ${f.big ? "col-span-6 md:col-span-3 md:row-span-2" : "col-span-6 md:col-span-2"}`}>
-          <span className="inline-flex rounded-2xl bg-leaf-500/10 p-3 text-leaf-500 transition duration-700 group-hover:scale-105">{f.icon}</span>
-          <h3 className="mt-6 text-lg font-bold">{f.title}</h3>
-          <p className="mt-2 leading-7 text-white/50">{f.text}</p>
-        </article>)}
+    <section className="border-t border-white/10 px-5 py-16">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 md:grid-cols-4">
+        {stats.map(s => <div key={s.label}>
+          <p className="font-mono text-3xl font-bold text-leaf-500 md:text-4xl">{s.value}</p>
+          <p className="mt-2 text-sm text-white/45">{s.label}</p>
+        </div>)}
       </div>
     </section>
 
-    {/* Desire — pinned title + scrolling gallery */}
-    <section id="how-it-works" className="border-t border-white/10 px-5 py-32 md:py-48">
-      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[.9fr_1.1fr]">
-        <div ref={pinRef} className="h-fit">
-          <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">From reading to response</h2>
-          <p className="mt-4 max-w-sm leading-7 text-white/55">A transparent process that keeps staff informed without replacing human judgment.</p>
-        </div>
-        <div ref={galleryRef} className="space-y-3">
-          {steps.map((s, i) => <button key={s.number} onClick={() => setOpenStep(i)}
-            className={`block w-full rounded-2xl border p-6 text-left transition ${openStep === i ? "border-leaf-500/50 bg-leaf-500/[0.06]" : "border-white/10 bg-white/[0.02]"}`}>
-            <div className="flex items-center gap-5">
-              <span className={`font-display text-3xl font-black ${openStep === i ? "text-leaf-500" : "text-white/15"}`}>{s.number}</span>
-              <div><h3 className="text-lg font-bold">{s.title}</h3>
-                {openStep === i && <p className="mt-2 max-w-md leading-7 text-white/55">{s.text}</p>}
-              </div>
-            </div>
-          </button>)}
-        </div>
-      </div>
-    </section>
-
-    {/* Action */}
-    <section id="about" className="mx-auto max-w-6xl px-5 pb-32 md:pb-48">
+    <section id="about" className="mx-auto max-w-6xl px-5 py-24 md:py-32">
       <div className="overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-leaf-900 to-ink px-8 py-14 md:px-16">
         <div className="grid items-center gap-10 md:grid-cols-[1fr_auto]">
           <div>
-            <h2 className="font-display text-3xl font-bold md:text-4xl">Ready to protect the next crop cycle?</h2>
-            <p className="mt-4 max-w-xl leading-7 text-white/55">Start with one representative greenhouse today — ready to scale across all 18 as devices are added.</p>
+            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Ready for the next crop cycle.</h2>
+            <p className="mt-4 max-w-lg leading-7 text-white/50">Piloting on one greenhouse now, ready to scale across all eighteen as devices are added.</p>
           </div>
-          <Link href="/dashboard" className="inline-flex items-center justify-center gap-2 rounded-full bg-leaf-500 px-7 py-3.5 font-semibold text-ink">
-            Go to dashboard <ArrowRight size={18} />
+          <Link href="/login" className="inline-flex items-center justify-center gap-2 rounded-full bg-leaf-500 px-7 py-3.5 font-semibold text-ink transition hover:bg-leaf-100 active:scale-[0.98]">
+            Sign in <ArrowRight size={18} />
           </Link>
         </div>
       </div>
     </section>
 
-    <footer className="border-t border-white/10">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-white/40">
-        <div className="flex items-center gap-2 font-display font-semibold text-white">
+    <footer className="border-t border-white/10 px-5 py-8">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 text-sm text-white/40">
+        <div className="flex items-center gap-2 font-semibold text-white">
           <img src="/Hayag-logo.png" alt="" className="h-5 w-5 object-contain" /> LPMAS
         </div>
         <p>Light Pollution Monitoring and Alert System</p>
       </div>
     </footer>
   </main>;
-}
-
-function PreviewMetric({ label, value, safe = false }: { label: string; value: string; safe?: boolean }) {
-  return <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
-    <p className="text-xs text-white/40">{label}</p>
-    <p className={`mt-1 font-bold ${safe ? "text-leaf-500" : "text-white"}`}>{value}</p>
-  </div>;
 }
