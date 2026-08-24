@@ -99,3 +99,4 @@ tables are created here by design.
   local-first)
 - Set up Supabase project and test the login flow end-to-end
 - Customize dashboard styling/branding
+# LPMAS-Light-Pollution-Monitoring-and-Alert-System-Developments
