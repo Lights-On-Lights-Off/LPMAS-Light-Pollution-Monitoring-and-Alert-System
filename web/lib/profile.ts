@@ -39,9 +39,15 @@ export function useProfile() {
   return { profile, loading };
 }
 
-// Which nav pages each role can see, in order
+// Which sidebar sections each role can see, in order. These are the single
+// source of truth for role navigation — sections render directly in the main
+// panel, there's no separate top-tab layer inside each role's view.
+//
+// "technician" has no authenticated nav at all — that role is now served by
+// the public, no-login /monitor page instead of a dashboard section (see
+// app/dashboard/page.tsx, which redirects technician accounts there).
 export const NAV_BY_ROLE: Record<Role, string[]> = {
-  technician: ["Dashboard", "Sensor readings", "Incidents"],
-  manager: ["Dashboard", "Sensor readings", "Incidents", "Settings"],
-  admin: ["Dashboard", "Sensor readings", "Incidents", "Team & roles", "Settings"],
+  technician: [],
+  manager: ["Overview", "Greenhouses", "Recycle bin"],
+  admin: ["Overview", "Team", "System settings", "Activity Logs"],
 };

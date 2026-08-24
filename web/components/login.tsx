@@ -60,28 +60,28 @@ export function Login() {
   }
 
   return <main className="relative grid min-h-screen place-items-center overflow-hidden bg-leaf-900 p-5">
-    <div className="absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_20%_25%,#f7b733_0,transparent_30%),radial-gradient(circle_at_85%_80%,#e2891a_0,transparent_22%)]" />
-    <Link href="/" className="absolute left-5 top-5 z-10 flex items-center gap-2 text-sm text-amber-100 hover:text-white">
-      <ArrowLeft size={17}/> Back to home
+    <div className="absolute inset-0 opacity-15 [background-image:radial-gradient(circle_at_20%_25%,#d9a441_0,transparent_30%),radial-gradient(circle_at_85%_80%,#8f631f_0,transparent_22%)]" />
+    <Link href="/" className="absolute left-5 top-5 z-10 flex items-center gap-2 text-sm text-metal-300 hover:text-metal-50">
+      <ArrowLeft size={17} /> Back to home
     </Link>
-    <form onSubmit={submit} className="relative w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl">
+    <form onSubmit={submit} className="metal-panel relative w-full max-w-md rounded-3xl border border-metal-600 p-8 shadow-soft">
       <img src="/Hayag-logo.png" alt="LPMAS" className="mx-auto h-14 w-14 object-contain" />
-      <h1 className="mt-5 text-center text-2xl font-bold">Welcome to LPMAS</h1>
-      <p className="mt-2 text-center text-sm text-slate-500">Sign in to access the Flowerland monitoring dashboard.</p>
-      <label className="mt-7 block text-sm font-semibold">Email</label>
-      <div className="mt-2 flex items-center gap-2 rounded-xl border border-slate-200 px-3">
-        <Mail size={18} className="text-slate-400"/>
-        <input className="w-full border-0 px-0 text-slate-900 focus:ring-0" type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email"/>
+      <h1 className="mt-5 text-center text-2xl font-bold text-metal-50">Welcome to LPMAS</h1>
+      <p className="mt-2 text-center text-sm text-metal-400">Sign in to access the Flowerland monitoring dashboard.</p>
+      <label className="mt-7 block text-sm font-semibold text-metal-200">Email</label>
+      <div className="mt-2 flex items-center gap-2 rounded-xl border border-metal-600 bg-metal-900/60 px-3">
+        <Mail size={18} className="text-metal-500" />
+        <input className="w-full border-0 bg-transparent px-0 text-metal-50 focus:ring-0" type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" />
       </div>
-      <label className="mt-4 block text-sm font-semibold">Password</label>
-      <div className="mt-2 flex items-center gap-2 rounded-xl border border-slate-200 px-3">
-        <LockKeyhole size={18} className="text-slate-400"/>
-        <input className="w-full border-0 px-0 text-slate-900 focus:ring-0" type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password"/>
-        <button type="button" onClick={() => setShowPassword(!showPassword)} className="text-slate-400" aria-label="Show password">{showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button>
+      <label className="mt-4 block text-sm font-semibold text-metal-200">Password</label>
+      <div className="mt-2 flex items-center gap-2 rounded-xl border border-metal-600 bg-metal-900/60 px-3">
+        <LockKeyhole size={18} className="text-metal-500" />
+        <input className="w-full border-0 bg-transparent px-0 text-metal-50 focus:ring-0" type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password" />
+        <button type="button" onClick={() => setShowPassword(!showPassword)} className="text-metal-500 hover:text-metal-200" aria-label="Show password">{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
       </div>
-      {message && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{message}</p>}
-      <button disabled={loading} className="mt-6 w-full rounded-xl bg-leaf-600 py-3 font-semibold text-white hover:bg-leaf-700 disabled:opacity-60">{loading ? "Signing in..." : "Sign in"}</button>
-      <button type="button" onClick={resetPassword} className="mt-4 w-full text-sm text-leaf-600">Forgot password?</button>
+      {message && <p className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{message}</p>}
+      <button disabled={loading} className="mt-6 w-full rounded-xl bg-leaf-500 py-3 font-semibold text-ink hover:bg-leaf-100 disabled:opacity-60">{loading ? "Signing in..." : "Sign in"}</button>
+      <button type="button" onClick={resetPassword} className="mt-4 w-full text-sm text-leaf-500 hover:text-leaf-100">Forgot password?</button>
     </form>
   </main>;
 }
