@@ -14,11 +14,17 @@
     "@gsap/react": "^2.1.2",
     "@supabase/ssr": "^0.6.1",
     "@supabase/supabase-js": "^2.49.1",
+    "datatables.net-buttons": "^4.0.2",
+    "datatables.net-buttons-dt": "^4.0.2",
+    "datatables.net-dt": "^3.0.3",
+    "datatables.net-react": "^1.0.2",
     "date-fns": "^4.1.0",
     "gsap": "^3.15.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.8",
     "lucide-react": "^0.475.0",
     "motion": "^13.1.1",
-    "next": "^15.1.7",
+    "next": "^15.5.27",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "recharts": "^2.15.1"
@@ -31,5 +37,10 @@
     "postcss": "^8.5.3",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.3"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "8.5.28"
+    }
   }
 }
