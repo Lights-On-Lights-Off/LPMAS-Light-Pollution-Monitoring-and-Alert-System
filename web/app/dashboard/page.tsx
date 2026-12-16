@@ -1,38 +1,30 @@
 "use client";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense,useEffect } from "react";
+import { useRouter,useSearchParams } from "next/navigation";
 import { Sidebar } from "@/components/sidebar";
 import { ManagerView } from "@/components/views/ManagerView";
 import { AdminView } from "@/components/views/AdminView";
-import { useProfile, NAV_BY_ROLE } from "@/lib/profile";
-
-export default function DashboardPage() {
-  const { profile, loading } = useProfile();
-  const router = useRouter();
-  const [section, setSection] = useState("Overview");
-
+import { Appearance } from "@/components/appearance";
+import { useProfile,NAV_BY_ROLE } from "@/lib/profile";
+type DashboardSection = "Overview" | "Greenhouses" | "Recycle bin" | "Team" | "System settings" | "Activity Logs" | "Appearance";
+const sections: DashboardSection[] = ["Overview","Greenhouses","Recycle bin","Team","System settings","Activity Logs","Appearance"];
+const slug = (section: string) => section.toLowerCase().replace(/\s+/g,"-");
+function DashboardContent() {
+  const {profile,loading} = useProfile();
+  const router = useRouter(),params = useSearchParams();
+  const section = sections.find(s => slug(s) === params.get("section")) ?? "Overview";
   useEffect(() => {
-    // Technicians no longer have an authenticated dashboard — that data now
-    // lives on the public, no-login /monitor page, so send them straight there.
-    if (profile?.role === "technician") router.replace("/monitor");
-  }, [profile, router]);
-
-  // Snap back to a valid section whenever the signed-in role changes
-  // (e.g. after switching accounts) so we never render a stale tab.
-  useEffect(() => {
-    if (profile && profile.role !== "technician" && !NAV_BY_ROLE[profile.role].includes(section)) {
-      setSection(NAV_BY_ROLE[profile.role][0]);
-    }
-  }, [profile, section]);
-
+    if (loading) return;
+    if (!profile) {router.replace("/login");return;}
+    if (![...NAV_BY_ROLE[profile.role],"Appearance"].includes(section)) router.replace("/dashboard?section=overview");
+  },[profile,loading,section,router]);
+  if (loading || !profile) return <div role="status" className="grid min-h-screen place-items-center bg-ink text-theme-muted">Checking dashboard access…</div>;
   return <div className="flex min-h-screen bg-ink">
-    <Sidebar active={section} onNavigate={setSection} />
-    <main className="min-w-0 flex-1">
-      {loading && <p className="p-8 text-metal-400">Loading...</p>}
-      {!loading && profile?.role === "manager" && <ManagerView section={section} />}
-      {!loading && profile?.role === "admin" && <AdminView section={section} />}
-      {!loading && profile?.role === "technician" && <p className="p-8 text-metal-400">Redirecting to the live monitor...</p>}
-      {!loading && !profile && <p className="p-8 text-metal-400">No profile found. Contact an admin.</p>}
+    <a href="#dashboard-main" className="skip-link">Skip to main content</a>
+    <Sidebar active={section} onNavigate={next => router.push(`/dashboard?section=${slug(next)}`)} />
+    <main id="dashboard-main" tabIndex={-1} className="min-w-0 flex-1 pt-[env(safe-area-inset-top)] lg:pt-0">
+      {section === "Appearance" ? <Appearance /> : profile.role === "manager" ? <ManagerView section={section as "Overview"|"Greenhouses"|"Activity Logs"|"Recycle bin"} /> : <AdminView section={section} />}
     </main>
   </div>;
 }
+export default function DashboardPage() {return <Suspense fallback={<p className="p-6 text-theme-muted">Loading dashboard…</p>}><DashboardContent /></Suspense>;}
